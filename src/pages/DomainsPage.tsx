@@ -8,6 +8,7 @@ import { UrgencyTag } from '../components/UrgencyTag';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CsvImportModal } from '../components/CsvImportModal';
 import { QuickAddProviderBox } from '../components/QuickAddProviderBox';
+import { DateInput } from '../components/DateInput';
 import { useToast } from '../components/Toast';
 
 interface DomainsPageProps {
@@ -770,12 +771,12 @@ export function DomainsPage({
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Expiry Date *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={form.expiryDate}
-                    onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    aria-label="Expiry Date"
+                    onChange={(iso) => setForm({ ...form, expiryDate: iso })}
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
                 {quickAddProviderOpen && (
@@ -798,11 +799,11 @@ export function DomainsPage({
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Registered On
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={form.registeredOn}
-                    onChange={(e) => setForm({ ...form, registeredOn: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    aria-label="Registered On"
+                    onChange={(iso) => setForm({ ...form, registeredOn: iso })}
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>

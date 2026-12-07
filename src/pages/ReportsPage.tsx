@@ -4,6 +4,7 @@ import { apiRequest, downloadWithAuth } from '../lib/api';
 import { ClientDTO, ReportsSummaryDTO } from '../../shared/types';
 import { formatDateDDMMYYYY, getIstDateParts } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
+import { DateInput } from '../components/DateInput';
 import { useToast } from '../components/Toast';
 
 interface ReportsPageProps {
@@ -148,18 +149,18 @@ export function ReportsPage({ onOpenClient, onOpenInvoice }: ReportsPageProps) {
       {/* Date Range Controls */}
       <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs">
         <span className="font-medium text-slate-600 dark:text-slate-400">Date Range:</span>
-        <input
-          type="date"
+        <DateInput
           value={fromDate}
-          onChange={(e) => setFromDate(e.target.value)}
-          className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 font-mono text-xs"
+          onChange={setFromDate}
+          aria-label="From date"
+          className="w-36 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
         />
         <span className="text-slate-400">to</span>
-        <input
-          type="date"
+        <DateInput
           value={toDate}
-          onChange={(e) => setToDate(e.target.value)}
-          className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 font-mono text-xs"
+          onChange={setToDate}
+          aria-label="To date"
+          className="w-36 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
         />
         <div className="flex items-center gap-1.5 ml-auto">
           <button

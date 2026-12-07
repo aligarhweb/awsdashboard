@@ -29,4 +29,18 @@ describe('getServiceCycleFromDomain', () => {
       billingCycle: 'MULTI_YEAR',
     });
   });
+
+  it('converts UTC timestamps around midnight into accurate IST YYYY-MM-DD dates', () => {
+    const cycle = getServiceCycleFromDomain({
+      registeredOn: '2025-11-25T18:30:00.000Z', // 26/11/2025 00:00 IST
+      expiryDate: '2026-11-25T18:30:00.000Z',   // 26/11/2026 00:00 IST
+      renewalYears: 1,
+    });
+
+    expect(cycle).toEqual({
+      startDate: '2025-11-26',
+      renewalDate: '2026-11-26',
+      billingCycle: 'YEARLY',
+    });
+  });
 });

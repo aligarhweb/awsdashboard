@@ -34,6 +34,7 @@ import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { DocumentLineItemsEditor } from '../components/DocumentLineItemsEditor';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { DateInput } from '../components/DateInput';
 import { useToast } from '../components/Toast';
 
 interface InvoicesPageProps {
@@ -936,23 +937,23 @@ export function InvoicesPage({ initialInvoiceId, onOpenClient, openCreateTrigger
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Issue Date</label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={issueDate}
-                    onChange={(e) => setIssueDate(e.target.value)}
+                    onChange={setIssueDate}
                     required
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono"
+                    aria-label="Issue Date"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
+                    onChange={setDueDate}
                     required
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono"
+                    aria-label="Due Date"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -1119,12 +1120,12 @@ export function InvoicesPage({ initialInvoiceId, onOpenClient, openCreateTrigger
                 </div>
                 <div>
                   <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Payment Date</label>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={payDate}
-                    onChange={(e) => setPayDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    onChange={setPayDate}
+                    aria-label="Payment Date"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
               </div>

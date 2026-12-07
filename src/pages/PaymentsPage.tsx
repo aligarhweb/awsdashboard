@@ -12,6 +12,7 @@ import {
 import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { DateInput } from '../components/DateInput';
 import { useToast } from '../components/Toast';
 
 interface PaymentsPageProps {
@@ -649,12 +650,12 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                       <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                         Payment Date *
                       </label>
-                      <input
-                        type="date"
+                      <DateInput
                         required
                         value={payDate}
-                        onChange={(e) => setPayDate(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                        onChange={setPayDate}
+                        aria-label="Payment Date"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                       />
                     </div>
                   </div>
@@ -794,12 +795,12 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Date *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={expDate}
-                    onChange={(e) => setExpDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    onChange={setExpDate}
+                    aria-label="Expense Date"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>

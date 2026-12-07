@@ -16,6 +16,7 @@ import { UrgencyTag } from '../components/UrgencyTag';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CsvImportModal } from '../components/CsvImportModal';
 import { QuickAddProviderBox } from '../components/QuickAddProviderBox';
+import { DateInput } from '../components/DateInput';
 import { useToast } from '../components/Toast';
 import { getServiceCycleFromDomain } from '../../shared/serviceCycle';
 
@@ -83,6 +84,7 @@ export function ServicesPage({
   const [datesManualOverride, setDatesManualOverride] = useState(false);
   const [syncedDomainName, setSyncedDomainName] = useState<string | null>(null);
   const handledInitialDomainRef = React.useRef<string | null>(null);
+  const autoSyncedClientRef = React.useRef<string | null>(null);
 
   const [deleteTarget, setDeleteTarget] = useState<ServiceDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -151,6 +153,7 @@ export function ServicesPage({
     const domain = domains.find((d) => d.id === initialDomainId);
     if (!domain) return;
     handledInitialDomainRef.current = initialDomainId;
+    autoSyncedClientRef.current = domain.clientId;
     const cycle = getServiceCycleFromDomain(domain);
     setEditing(null);
     setForm({
@@ -169,15 +172,82 @@ export function ServicesPage({
     setModalOpen(true);
   }, [initialDomainId, domains, providers]);
 
+  function applyClientSelectionDefaults(clientId: string) {
+    const clientOwnedDomains = domains.filter((d) => d.clientId === clientId);
+    if (clientOwnedDomains.length === 1) {
+      const onlyDomain = clientOwnedDomains[0];
+      const cycle = getServiceCycleFromDomain(onlyDomain);
+      setSyncedDomainName(onlyDomain.name);
+      return {
+        domainIds: [onlyDomain.id],
+        startDate: cycle.startDate,
+        renewalDate: cycle.renewalDate,
+        billingCycle: cycle.billingCycle,
+      };
+    }
+    setSyncedDomainName(null);
+    return {
+      domainIds: [] as string[],
+      startDate: '',
+      renewalDate: '',
+      billingCycle: 'YEARLY' as BillingCycle,
+    };
+  }
+
+  useEffect(() => {
+    if (!modalOpen || editing) return;
+    if (!form.clientId && clients.length > 0) {
+      const fallbackClientId = clients[0].id;
+      const defaults = domains.length > 0 ? applyClientSelectionDefaults(fallbackClientId) : null;
+      if (domains.length > 0) {
+        autoSyncedClientRef.current = fallbackClientId;
+      }
+      setForm((prev) => ({
+        ...prev,
+        clientId: fallbackClientId,
+        providerAccountId: prev.providerAccountId || providers[0]?.id || '',
+        ...(defaults && !datesManualOverride ? defaults : {}),
+      }));
+      return;
+    }
+
+    if (
+      form.clientId &&
+      domains.length > 0 &&
+      autoSyncedClientRef.current !== form.clientId &&
+      !datesManualOverride &&
+      form.domainIds.length === 0
+    ) {
+      autoSyncedClientRef.current = form.clientId;
+      const defaults = applyClientSelectionDefaults(form.clientId);
+      if (defaults.domainIds.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          ...defaults,
+        }));
+      }
+    }
+  }, [modalOpen, editing, form.clientId, form.domainIds.length, clients, domains, providers, datesManualOverride]);
+
   function openAdd() {
+    const initialClientId = clients[0]?.id || '';
+    autoSyncedClientRef.current = domains.length > 0 && initialClientId ? initialClientId : null;
+    const defaults = initialClientId
+      ? applyClientSelectionDefaults(initialClientId)
+      : {
+          domainIds: [] as string[],
+          startDate: '',
+          renewalDate: '',
+          billingCycle: 'YEARLY' as BillingCycle,
+        };
     setEditing(null);
     setForm({
       ...emptyServiceForm,
-      clientId: clients[0]?.id || '',
+      clientId: initialClientId,
       providerAccountId: providers[0]?.id || '',
+      ...defaults,
     });
     setDatesManualOverride(false);
-    setSyncedDomainName(null);
     setQuickAddProviderOpen(false);
     setFormError(null);
     setModalOpen(true);
@@ -691,15 +761,22 @@ export function ServicesPage({
                     value={form.clientId}
                     onChange={(e) => {
                       const nextClientId = e.target.value;
-                      setSyncedDomainName(null);
-                      setForm({
-                        ...form,
-                        clientId: nextClientId,
-                        domainIds: [],
-                        ...(!editing && !datesManualOverride
-                          ? { startDate: '', renewalDate: '', billingCycle: 'YEARLY' as BillingCycle }
-                          : {}),
-                      });
+                      autoSyncedClientRef.current = domains.length > 0 ? nextClientId : null;
+                      if (!editing && !datesManualOverride) {
+                        const defaults = applyClientSelectionDefaults(nextClientId);
+                        setForm({
+                          ...form,
+                          clientId: nextClientId,
+                          ...defaults,
+                        });
+                      } else {
+                        setSyncedDomainName(null);
+                        setForm({
+                          ...form,
+                          clientId: nextClientId,
+                          domainIds: [],
+                        });
+                      }
                     }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   >
@@ -793,19 +870,22 @@ export function ServicesPage({
                         return (
                           <label
                             key={d.id}
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono cursor-pointer ${
+                            className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-mono cursor-pointer transition-colors ${
                               checked
                                 ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'
-                                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={(e) => handleToggleDomain(d, e.target.checked)}
-                              className="sr-only"
+                              className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                             />
-                            {d.name}
+                            <span>{d.name}</span>
+                            <span className="text-[11px] opacity-75">
+                              ({formatDateDDMMYYYY(d.expiryDate)})
+                            </span>
                           </label>
                         );
                       })}
@@ -817,31 +897,31 @@ export function ServicesPage({
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Start Date
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     value={form.startDate}
-                    onChange={(e) => {
+                    aria-label="Start Date"
+                    onChange={(iso) => {
                       setDatesManualOverride(true);
                       setSyncedDomainName(null);
-                      setForm({ ...form, startDate: e.target.value });
+                      setForm({ ...form, startDate: iso });
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Renewal Date *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={form.renewalDate}
-                    onChange={(e) => {
+                    aria-label="Renewal Date"
+                    onChange={(iso) => {
                       setDatesManualOverride(true);
                       setSyncedDomainName(null);
-                      setForm({ ...form, renewalDate: e.target.value });
+                      setForm({ ...form, renewalDate: iso });
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
