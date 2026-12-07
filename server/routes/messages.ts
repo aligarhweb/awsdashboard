@@ -17,7 +17,7 @@ import {
 } from '../jobs/reminderEngine';
 import { generateEstimatePdfBuffer, generateInvoicePdfBuffer } from '../lib/pdfGenerator';
 import { serializeEstimate, serializeInvoice } from '../lib/billingHelpers';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 
 const router = Router();
@@ -290,7 +290,7 @@ router.post('/send-manual', async (req, res, next) => {
       business_name: settings?.businessName || 'Aligarh Web Solutions',
       pay_link: baseUrl,
       domain: '',
-      expiry_date: formatDateDDMMMYYYY(new Date()),
+      expiry_date: formatDateDDMMYYYY(new Date()),
       days_left: 0,
       amount: '',
       invoice_no: '',
@@ -647,7 +647,7 @@ router.post('/templates/preview', async (req, res, next) => {
       business_name: settings?.businessName || 'Aligarh Web Solutions',
       domain: sampleDomain?.name || 'example.in',
       service_name: sampleDomain?.name || 'Business Cloud Hosting',
-      expiry_date: formatDateDDMMMYYYY(sampleDomain?.expiryDate || new Date(Date.now() + 7 * 86_400_000)),
+      expiry_date: formatDateDDMMYYYY(sampleDomain?.expiryDate || new Date(Date.now() + 7 * 86_400_000)),
       days_left: 7,
       amount: formatINR(Number(sampleInv?.total || sampleDomain?.sellingPrice || 1500), { decimals: 2 }),
       invoice_no: sampleInv?.invoiceNumber || 'INV-26-27-0001',

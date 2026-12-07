@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, AlertTriangle, PauseCircle, RefreshCw, ShieldCheck, ExternalLink } from 'lucide-react';
 import { PublicStatusDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY, getDaysLeftIST } from '../../shared/dates';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, getDaysLeftIST } from '../../shared/dates';
 
 interface PublicStatusPageProps {
   token: string;
@@ -19,19 +19,7 @@ function formatDuration(seconds?: number | null): string {
   return `${h}h ${remM}m`;
 }
 
-function formatTimeIst(iso?: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+// Timestamp formatting handled by shared formatDateTimeDDMMYYYY
 
 export function PublicStatusPage({ token }: PublicStatusPageProps) {
   const [loading, setLoading] = useState(true);
@@ -129,7 +117,7 @@ export function PublicStatusPage({ token }: PublicStatusPageProps) {
             <span className="text-sm font-bold">{bannerConfig.label}</span>
           </div>
           <span className="text-xs font-mono opacity-80">
-            Updated {formatTimeIst(data.generatedAt)} IST
+            Updated {formatDateTimeDDMMYYYY(data.generatedAt)} IST
           </span>
         </div>
 
@@ -200,7 +188,7 @@ export function PublicStatusPage({ token }: PublicStatusPageProps) {
                       bars.map((c, idx) => (
                         <span
                           key={`${c.checkedAt}-${idx}`}
-                          title={`${formatTimeIst(c.checkedAt)} · ${c.up ? 'Operational' : 'Down'}${c.responseMs ? ` (${c.responseMs}ms)` : ''}`}
+                          title={`${formatDateTimeDDMMYYYY(c.checkedAt)} · ${c.up ? 'Operational' : 'Down'}${c.responseMs ? ` (${c.responseMs}ms)` : ''}`}
                           className={`h-5 flex-1 max-w-[14px] rounded-sm ${
                             c.up ? 'bg-emerald-500' : 'bg-red-500'
                           }`}
@@ -212,7 +200,7 @@ export function PublicStatusPage({ token }: PublicStatusPageProps) {
                   {w.sslExpiry && (
                     <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-500">
                       <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                      TLS Certificate valid until {formatDateDDMMMYYYY(w.sslExpiry)}
+                      TLS Certificate valid until {formatDateDDMMYYYY(w.sslExpiry)}
                       {sslDays !== null ? ` (${sslDays} days remaining)` : ''}
                     </div>
                   )}
@@ -241,7 +229,7 @@ export function PublicStatusPage({ token }: PublicStatusPageProps) {
                     </span>
                   </div>
                   <span className="font-mono text-[11px] text-slate-500">
-                    {formatTimeIst(inc.startedAt)} IST
+                    {formatDateTimeDDMMYYYY(inc.startedAt)} IST
                   </span>
                 </div>
               ))}

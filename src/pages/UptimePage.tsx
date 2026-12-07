@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { ClientDTO, DomainDTO, WebsiteDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY, getDaysLeftIST } from '../../shared/dates';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, getDaysLeftIST } from '../../shared/dates';
 import { useToast } from '../components/Toast';
 
 interface UptimePageProps {
@@ -63,18 +63,7 @@ function formatDuration(seconds?: number | null): string {
   return `${h}h ${remM}m`;
 }
 
-function formatTimestampShort(iso?: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+// Timestamp formatting handled by shared formatDateTimeDDMMYYYY
 
 export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps) {
   const { showToast } = useToast();
@@ -577,7 +566,7 @@ export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps)
                             {bars.map((c) => (
                               <span
                                 key={c.id}
-                                title={`${formatTimestampShort(c.checkedAt)} · ${c.up ? 'UP' : 'DOWN'}${c.responseMs ? ` (${c.responseMs}ms)` : ''}${c.error ? ` — ${c.error}` : ''}`}
+                                title={`${formatDateTimeDDMMYYYY(c.checkedAt)} · ${c.up ? 'UP' : 'DOWN'}${c.responseMs ? ` (${c.responseMs}ms)` : ''}${c.error ? ` — ${c.error}` : ''}`}
                                 className={`inline-block h-4 w-1.5 rounded-sm ${
                                   c.up ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-red-500 dark:bg-red-400'
                                 }`}
@@ -612,7 +601,7 @@ export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps)
                                   : 'text-slate-700 dark:text-slate-300'
                               }
                             >
-                              {formatDateDDMMMYYYY(w.sslExpiry)}
+                              {formatDateDDMMYYYY(w.sslExpiry)}
                             </div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400">
                               {sslDays !== null ? `${sslDays}d left` : ''}
@@ -961,7 +950,7 @@ export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps)
                   </span>
                   {detailSite.sslExpiry && (
                     <span className="font-mono text-slate-500 dark:text-slate-400">
-                      · SSL expires {formatDateDDMMMYYYY(detailSite.sslExpiry)} ({getDaysLeftIST(detailSite.sslExpiry)}d)
+                      · SSL expires {formatDateDDMMYYYY(detailSite.sslExpiry)} ({getDaysLeftIST(detailSite.sslExpiry)}d)
                     </span>
                   )}
                 </div>
@@ -1021,8 +1010,8 @@ export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps)
                           )}
                         </div>
                         <div className="text-right font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
-                          <div>Started: {formatTimestampShort(inc.startedAt)}</div>
-                          {inc.endedAt && <div>Ended: {formatTimestampShort(inc.endedAt)}</div>}
+                          <div>Started: {formatDateTimeDDMMYYYY(inc.startedAt)}</div>
+                          {inc.endedAt && <div>Ended: {formatDateTimeDDMMYYYY(inc.endedAt)}</div>}
                         </div>
                       </div>
                     ))}
@@ -1056,7 +1045,7 @@ export function UptimePage({ onOpenClient, openCreateTrigger }: UptimePageProps)
                         {detailSite.recentChecks.map((c) => (
                           <tr key={c.id}>
                             <td className="px-3 py-2 font-mono tabular-nums text-slate-600 dark:text-slate-300">
-                              {formatTimestampShort(c.checkedAt)}
+                              {formatDateTimeDDMMYYYY(c.checkedAt)}
                             </td>
                             <td className="px-3 py-2">
                               <span

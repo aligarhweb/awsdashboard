@@ -11,7 +11,7 @@ import {
   getIndianFinancialYear,
   resolveDefaultGstMode,
 } from '../../shared/billing';
-import { getIstDateParts } from '../../shared/dates';
+import { getIstDateParts, formatDateDDMMYYYY } from '../../shared/dates';
 import {
   nextSequenceNumber,
   serializeEstimate,
@@ -19,7 +19,6 @@ import {
 } from '../lib/billingHelpers';
 import { generateEstimatePdfBuffer } from '../lib/pdfGenerator';
 import { importEstimatesFromCsv, parseEstimateCsv } from '../lib/estimateCsv';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { renderTemplateText, sendEmailMessage, whatsappProvider } from '../lib/messaging';
 
@@ -100,10 +99,10 @@ router.get('/export', async (_req, res, next) => {
       const items = est.items?.length ? est.items : [{}];
       for (const it of items) {
         flatRows.push({
-          'Estimate Date': est.issueDate instanceof Date ? est.issueDate.toISOString().slice(0, 10) : String(est.issueDate).slice(0, 10),
+          'Estimate Date': formatDateDDMMYYYY(est.issueDate),
           'Estimate Number': est.estimateNumber,
           'Estimate Status': est.status,
-          'Expiry Date': est.validUntil instanceof Date ? est.validUntil.toISOString().slice(0, 10) : String(est.validUntil).slice(0, 10),
+          'Expiry Date': formatDateDDMMYYYY(est.validUntil),
           PurchaseOrder: est.referenceNumber || '',
           'Project Name': est.projectName || '',
           'Customer Name': est.client?.name || '',
@@ -579,7 +578,7 @@ router.post('/:id/send', async (req, res, next) => {
       invoice_no: estimate.estimateNumber,
       estimate_no: estimate.estimateNumber,
       amount: formatINR(Number(estimate.total || 0), { decimals: 2 }),
-      expiry_date: formatDateDDMMMYYYY(estimate.validUntil),
+      expiry_date: formatDateDDMMYYYY(estimate.validUntil),
       pay_link: estLink,
     };
 

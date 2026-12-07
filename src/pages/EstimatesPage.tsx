@@ -24,7 +24,7 @@ import {
   SettingsDTO,
 } from '../../shared/types';
 import { BillingLineInput, formatPlaceOfSupply, resolveDefaultGstMode } from '../../shared/billing';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { DocumentLineItemsEditor } from '../components/DocumentLineItemsEditor';
 import { CsvImportModal } from '../components/CsvImportModal';
@@ -513,8 +513,8 @@ export function EstimatesPage({
                       )}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                      <div>{formatDateDDMMMYYYY(est.issueDate)}</div>
-                      <div className="text-[11px] text-slate-400">Valid till {formatDateDDMMMYYYY(est.validUntil)}</div>
+                      <div>{formatDateDDMMYYYY(est.issueDate)}</div>
+                      <div className="text-[11px] text-slate-400">Valid till {formatDateDDMMYYYY(est.validUntil)}</div>
                     </td>
                     <td className="px-4 py-3 text-xs font-semibold whitespace-nowrap">
                       <span className={STATUS_STYLE[est.status]}>{est.status}</span>

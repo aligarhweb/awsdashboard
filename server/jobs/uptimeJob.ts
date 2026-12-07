@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { formatDateDDMMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, formatDateTimeDDMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
 import { ensureDefaultSettings } from '../lib/demoSeed';
 import {
   renderTemplateText,
@@ -175,7 +175,7 @@ async function dispatchIncidentAlerts(params: {
 
   const ownerBody =
     kind === 'DOWN'
-      ? `${siteName} (${website.url}) failed ${website.consecutiveFailures || website.failureThreshold} consecutive uptime checks at ${formatDateDDMMMYYYY(now, tz)}.\nError: ${errorSummary || 'Unreachable'}\nClient: ${client?.name || '—'}`
+      ? `${siteName} (${website.url}) failed ${website.consecutiveFailures || website.failureThreshold} consecutive uptime checks at ${formatDateTimeDDMMYYYY(now, tz)}.\nError: ${errorSummary || 'Unreachable'}\nClient: ${client?.name || '—'}`
       : `${siteName} (${website.url}) has recovered and is responding normally.\nDowntime duration: ${formatDurationCompact(durationSeconds)}\nClient: ${client?.name || '—'}`;
 
   if (ownerEmail) {
@@ -436,7 +436,7 @@ export async function checkSingleWebsite(
         settings,
         recipient: settings.ownerAlertEmail,
         subject: `[SSL Alert] ${siteName} certificate expires in ${sslDaysLeft} day(s)`,
-        body: `SSL Certificate for ${siteName} (${website.url}) expires on ${formatDateDDMMMYYYY(effectiveSslExpiry, tz)} (${sslDaysLeft} days remaining).`,
+        body: `SSL Certificate for ${siteName} (${website.url}) expires on ${formatDateDDMMYYYY(effectiveSslExpiry, tz)} (${sslDaysLeft} days remaining).`,
         clientId: website.clientId,
         entityType: 'SSL',
         entityId: website.id,

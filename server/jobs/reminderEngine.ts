@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { formatINR } from '../../shared/currency';
-import { formatDateDDMMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
 import { ensureDefaultRulesAndTemplates, ensureDefaultSettings } from '../lib/demoSeed';
 import {
   isWithinSendWindowIST,
@@ -213,7 +213,7 @@ export async function evaluateAndQueueReminders(
             business_name: businessName,
             domain: d.name,
             service_name: d.name,
-            expiry_date: formatDateDDMMMYYYY(d.expiryDate, tz),
+            expiry_date: formatDateDDMMYYYY(d.expiryDate, tz),
             days_left: daysLeft,
             amount: formatINR(Number(d.sellingPrice || 0), { decimals: 0 }),
             pay_link: c.publicStatusToken ? `${baseUrl}/clients/${c.id}` : baseUrl,
@@ -241,7 +241,7 @@ export async function evaluateAndQueueReminders(
             business_name: businessName,
             domain: s.planName,
             service_name: s.planName,
-            expiry_date: formatDateDDMMMYYYY(s.renewalDate, tz),
+            expiry_date: formatDateDDMMYYYY(s.renewalDate, tz),
             days_left: daysLeft,
             amount: formatINR(Number(s.sellingPrice || 0), { decimals: 0 }),
             pay_link: baseUrl,
@@ -270,7 +270,7 @@ export async function evaluateAndQueueReminders(
             business_name: businessName,
             invoice_no: inv.invoiceNumber,
             domain: inv.invoiceNumber,
-            expiry_date: formatDateDDMMMYYYY(inv.dueDate, tz),
+            expiry_date: formatDateDDMMYYYY(inv.dueDate, tz),
             days_left: daysLeft,
             amount: formatINR(balance, { decimals: 2 }),
             pay_link: `${baseUrl}/public/invoice/${inv.publicToken}`,
@@ -298,7 +298,7 @@ export async function evaluateAndQueueReminders(
             invoice_no: est.estimateNumber,
             estimate_no: est.estimateNumber,
             domain: est.estimateNumber,
-            expiry_date: formatDateDDMMMYYYY(est.validUntil, tz),
+            expiry_date: formatDateDDMMYYYY(est.validUntil, tz),
             days_left: daysLeft,
             amount: formatINR(Number(est.total || 0), { decimals: 2 }),
             pay_link: `${baseUrl}/public/estimate/${est.publicToken}`,
@@ -353,7 +353,7 @@ export async function dispatchMessageLogRow(
         business_name: businessName,
         domain: '',
         service_name: '',
-        expiry_date: logRow.scheduledAt ? formatDateDDMMMYYYY(logRow.scheduledAt, tz) : '',
+        expiry_date: logRow.scheduledAt ? formatDateDDMMYYYY(logRow.scheduledAt, tz) : '',
         days_left: logRow.offsetDays !== null && logRow.offsetDays !== undefined ? String(logRow.offsetDays) : '0',
         amount: '',
         invoice_no: '',
@@ -365,7 +365,7 @@ export async function dispatchMessageLogRow(
         if (d) {
           varMap.domain = d.name;
           varMap.service_name = d.name;
-          varMap.expiry_date = formatDateDDMMMYYYY(d.expiryDate, tz);
+          varMap.expiry_date = formatDateDDMMYYYY(d.expiryDate, tz);
           varMap.amount = formatINR(Number(d.sellingPrice || 0), { decimals: 0 });
         }
       } else if (logRow.entityType === 'SERVICE' && logRow.entityId && typeof (prisma.service as any)?.findUnique === 'function') {
@@ -373,7 +373,7 @@ export async function dispatchMessageLogRow(
         if (s) {
           varMap.domain = s.planName;
           varMap.service_name = s.planName;
-          varMap.expiry_date = formatDateDDMMMYYYY(s.renewalDate, tz);
+          varMap.expiry_date = formatDateDDMMYYYY(s.renewalDate, tz);
           varMap.amount = formatINR(Number(s.sellingPrice || 0), { decimals: 0 });
         }
       } else if (logRow.entityType === 'INVOICE' && logRow.entityId && typeof (prisma.invoice as any)?.findUnique === 'function') {
@@ -381,7 +381,7 @@ export async function dispatchMessageLogRow(
         if (inv) {
           varMap.invoice_no = inv.invoiceNumber;
           varMap.domain = inv.invoiceNumber;
-          varMap.expiry_date = formatDateDDMMMYYYY(inv.dueDate, tz);
+          varMap.expiry_date = formatDateDDMMYYYY(inv.dueDate, tz);
           varMap.amount = formatINR(Math.max(0, Number(inv.total || 0) - Number(inv.amountPaid || 0)), { decimals: 2 });
           varMap.pay_link = `${baseUrl}/public/invoice/${inv.publicToken}`;
         }
@@ -391,7 +391,7 @@ export async function dispatchMessageLogRow(
           varMap.estimate_no = est.estimateNumber;
           varMap.invoice_no = est.estimateNumber;
           varMap.domain = est.estimateNumber;
-          varMap.expiry_date = formatDateDDMMMYYYY(est.validUntil, tz);
+          varMap.expiry_date = formatDateDDMMYYYY(est.validUntil, tz);
           varMap.amount = formatINR(Number(est.total || 0), { decimals: 2 });
           varMap.pay_link = `${baseUrl}/public/estimate/${est.publicToken}`;
         }
@@ -552,18 +552,18 @@ export async function runOwnerDigestJob(
   });
 
   const lines: string[] = [
-    `Daily Summary — ${formatDateDDMMMYYYY(now, tz)} (${settings?.businessName || 'Aligarh Web Solutions'})`,
+    `Daily Summary — ${formatDateDDMMYYYY(now, tz)} (${settings?.businessName || 'Aligarh Web Solutions'})`,
     '',
     `Critical Domains (expiring <= 7 days or expired): ${criticalDomains.length}`,
     ...criticalDomains.slice(0, 15).map(
       (d) =>
-        `  - ${d.name} (${d.client?.name || 'Unknown'}) · ${formatDateDDMMMYYYY(d.expiryDate, tz)} (${getDaysLeftIST(d.expiryDate, now, tz)}d)`
+        `  - ${d.name} (${d.client?.name || 'Unknown'}) · ${formatDateDDMMYYYY(d.expiryDate, tz)} (${getDaysLeftIST(d.expiryDate, now, tz)}d)`
     ),
     '',
     `Critical Services (renewing <= 7 days or expired): ${criticalServices.length}`,
     ...criticalServices.slice(0, 15).map(
       (s) =>
-        `  - ${s.planName} (${s.client?.name || 'Unknown'}) · ${formatDateDDMMMYYYY(s.renewalDate, tz)} (${getDaysLeftIST(s.renewalDate, now, tz)}d)`
+        `  - ${s.planName} (${s.client?.name || 'Unknown'}) · ${formatDateDDMMYYYY(s.renewalDate, tz)} (${getDaysLeftIST(s.renewalDate, now, tz)}d)`
     ),
     '',
     `Overdue Invoices: ${overdueInvoices.length}`,
@@ -581,7 +581,7 @@ export async function runOwnerDigestJob(
       await prisma.messageLog.create({
         data: {
           channel: 'EMAIL',
-          renderedSubject: `Daily Digest — ${formatDateDDMMMYYYY(now, tz)}`,
+          renderedSubject: `Daily Digest — ${formatDateDDMMYYYY(now, tz)}`,
           renderedContent: digestBody,
           entityType: 'OWNER_DIGEST',
           idempotencyKey,
@@ -605,7 +605,7 @@ export async function runOwnerDigestJob(
   await prisma.messageLog.create({
     data: {
       channel: 'EMAIL',
-      renderedSubject: `Daily Digest — ${formatDateDDMMMYYYY(now, tz)}`,
+      renderedSubject: `Daily Digest — ${formatDateDDMMYYYY(now, tz)}`,
       renderedContent: digestBody,
       entityType: 'OWNER_DIGEST',
       idempotencyKey: logKey,

@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { amountInWordsINR, buildUpiUri, round2 } from '../../shared/billing';
 
 function formatPdfINR(amount: number | string | null | undefined): string {
@@ -296,8 +296,8 @@ export async function generateInvoicePdfBuffer(invoice: any, settings: any): Pro
   const right = doc.page.width - 42;
 
   const meta = [
-    { label: 'Issue Date', value: formatDateDDMMMYYYY(invoice.issueDate) },
-    { label: 'Due Date', value: formatDateDDMMMYYYY(invoice.dueDate) },
+    { label: 'Issue Date', value: formatDateDDMMYYYY(invoice.issueDate) },
+    { label: 'Due Date', value: formatDateDDMMYYYY(invoice.dueDate) },
     { label: 'Financial Year', value: invoice.financialYear || '-' },
   ];
 
@@ -470,8 +470,8 @@ export async function generateEstimatePdfBuffer(estimate: any, settings: any): P
   const right = doc.page.width - 42;
 
   const meta = [
-    { label: 'Issue Date', value: formatDateDDMMMYYYY(estimate.issueDate) },
-    { label: 'Valid Until', value: formatDateDDMMMYYYY(estimate.validUntil) },
+    { label: 'Issue Date', value: formatDateDDMMYYYY(estimate.issueDate) },
+    { label: 'Valid Until', value: formatDateDDMMYYYY(estimate.validUntil) },
   ];
 
   const stamp =
@@ -601,7 +601,7 @@ export async function generateReceiptPdfBuffer(payment: any, invoice: any, setti
     'PAYMENT RECEIPT',
     payment.receiptNumber,
     [
-      { label: 'Payment Date', value: formatDateDDMMMYYYY(payment.paidAt) },
+      { label: 'Payment Date', value: formatDateDDMMYYYY(payment.paidAt) },
       { label: 'Payment Method', value: payment.method },
       { label: 'Invoice Ref', value: invoice?.invoiceNumber || '-' },
     ],

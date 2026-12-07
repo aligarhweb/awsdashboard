@@ -13,7 +13,7 @@ import {
   resolveDefaultGstMode,
   round2,
 } from '../../shared/billing';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import {
   addBillingCycleDate,
   deriveInvoiceStatus,
@@ -319,7 +319,7 @@ router.post('/from-renewal', async (req, res, next) => {
       if (new Date(domain.expiryDate).getTime() > now.getTime()) {
         dueDate = new Date(domain.expiryDate);
       }
-      noteText = `Renewal invoice for domain ${domain.name} (current expiry: ${formatDateDDMMMYYYY(domain.expiryDate)}).`;
+      noteText = `Renewal invoice for domain ${domain.name} (current expiry: ${formatDateDDMMYYYY(domain.expiryDate)}).`;
     } else {
       const service = await db.service.findUnique({
         where: { id: parsed.data.id },
@@ -342,7 +342,7 @@ router.post('/from-renewal', async (req, res, next) => {
       if (new Date(service.renewalDate).getTime() > now.getTime()) {
         dueDate = new Date(service.renewalDate);
       }
-      noteText = `Renewal invoice for ${service.planName} (renewal date: ${formatDateDDMMMYYYY(service.renewalDate)}).`;
+      noteText = `Renewal invoice for ${service.planName} (renewal date: ${formatDateDDMMYYYY(service.renewalDate)}).`;
     }
 
     const gstMode = resolveDefaultGstMode(
@@ -753,7 +753,7 @@ router.post('/:id/send', async (req, res, next) => {
       business_name: settings?.businessName || 'Aligarh Web Solutions',
       invoice_no: invoice.invoiceNumber,
       amount: formatINR(balance > 0 ? balance : Number(invoice.total), { decimals: 2 }),
-      expiry_date: formatDateDDMMMYYYY(invoice.dueDate),
+      expiry_date: formatDateDDMMYYYY(invoice.dueDate),
       pay_link: payLink,
     };
 

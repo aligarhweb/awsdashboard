@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeAutoExpiryStatus,
-  formatDateDDMMMYYYY,
+  formatDateDDMMYYYY,
+  formatDateTimeDDMMYYYY,
   getDaysLeftIST,
   getUrgencyInfo,
+  parseFlexibleDateInput,
 } from '../shared/dates';
 import { formatINR } from '../shared/currency';
 import { createPreviewPrismaClient } from '../server/previewStore';
@@ -11,9 +13,17 @@ import { acquireCronLock, releaseCronLock, runCronTick } from '../server/jobs/cr
 import { normalizeMysqlUrl } from '../server/lib/dbUrl';
 
 describe('IST Date & Expiry Offset Logic', () => {
-  it('formats dates as DD-MMM-YYYY in Asia/Kolkata', () => {
-    const d = new Date('2026-11-24T19:00:00.000Z'); // 25-Nov-2026 00:30 IST
-    expect(formatDateDDMMMYYYY(d)).toBe('25-Nov-2026');
+  it('formats dates as DD/MM/YYYY and timestamps in Asia/Kolkata', () => {
+    const d = new Date('2026-11-24T19:00:00.000Z'); // 25/11/2026 00:30 IST
+    expect(formatDateDDMMYYYY(d)).toBe('25/11/2026');
+    expect(formatDateTimeDDMMYYYY(d)).toBe('25/11/2026, 12:30 am');
+    expect(formatDateTimeDDMMYYYY('2026-11-29T06:45:00.000Z')).toBe('29/11/2026, 12:15 pm');
+  });
+
+  it('parses DD/MM/YYYY and YYYY-MM-DD CSV date strings safely', () => {
+    expect(parseFlexibleDateInput('25/11/2026')?.toISOString()).toBe('2026-11-25T00:00:00.000Z');
+    expect(parseFlexibleDateInput('2026-11-25')?.toISOString()).toBe('2026-11-25T00:00:00.000Z');
+    expect(parseFlexibleDateInput('31/02/2026')).toBeNull();
   });
 
   it('computes calendar days left in IST accurately', () => {

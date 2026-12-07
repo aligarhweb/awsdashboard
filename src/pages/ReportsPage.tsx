@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet } from 'lucide-react';
 import { apiRequest, downloadWithAuth } from '../lib/api';
 import { ClientDTO, ReportsSummaryDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, getIstDateParts } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { useToast } from '../components/Toast';
 
@@ -297,7 +297,7 @@ export function ReportsPage({ onOpenClient, onOpenInvoice }: ReportsPageProps) {
                         </button>
                       </td>
                       <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                        {formatDateDDMMMYYYY(r.issueDate)}
+                        {formatDateDDMMYYYY(r.issueDate)}
                       </td>
                       <td className="px-4 py-2.5">
                         <button
@@ -419,7 +419,7 @@ export function ReportsPage({ onOpenClient, onOpenInvoice }: ReportsPageProps) {
                           </button>
                         </td>
                         <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-400">
-                          {formatDateDDMMMYYYY(it.dueDate)}
+                          {formatDateDDMMYYYY(it.dueDate)}
                         </td>
                         <td className="px-4 py-2.5 text-right font-mono tabular-nums">
                           {it.daysOverdue > 0 ? `${it.daysOverdue}d` : '—'}
@@ -461,7 +461,7 @@ export function ReportsPage({ onOpenClient, onOpenInvoice }: ReportsPageProps) {
                       <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-slate-100">{it.name}</td>
                       <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{it.clientName}</td>
                       <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-400">
-                        {formatDateDDMMMYYYY(it.renewalDate)}
+                        {formatDateDDMMYYYY(it.renewalDate)}
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums">{formatINR(it.sellingPrice)}</td>
                       <td className="px-4 py-2.5 text-right font-mono tabular-nums text-slate-500">
@@ -532,7 +532,7 @@ export function ReportsPage({ onOpenClient, onOpenInvoice }: ReportsPageProps) {
                     {statement.entries.map((e, idx) => (
                       <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-4 py-2.5 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                          {formatDateDDMMMYYYY(e.date)}
+                          {formatDateDDMMYYYY(e.date)}
                         </td>
                         <td className="px-4 py-2.5 font-mono">{e.type}</td>
                         <td className="px-4 py-2.5 font-mono font-medium text-slate-900 dark:text-slate-100">

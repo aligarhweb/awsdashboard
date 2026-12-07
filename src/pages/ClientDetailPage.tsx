@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Plus, CheckSquare, Globe, Server, Receipt } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { InvoiceDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { UrgencyTag } from '../components/UrgencyTag';
 import { useToast } from '../components/Toast';
@@ -257,7 +257,7 @@ export function ClientDetailPage({ clientId, onBack, onNavigate }: ClientDetailP
                 <tr key={d.id}>
                   <td className="px-4 py-2.5 font-mono text-xs font-medium text-slate-900 dark:text-slate-100">{d.name}</td>
                   <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400">{d.providerAccount?.name || 'Manual'}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">{formatDateDDMMMYYYY(d.expiryDate)}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">{formatDateDDMMYYYY(d.expiryDate)}</td>
                   <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums">{formatINR(d.sellingPrice)}</td>
                   <td className="px-4 py-2.5 text-right"><UrgencyTag targetDate={d.expiryDate} /></td>
                   <td className="px-4 py-2.5 text-right">
@@ -303,7 +303,7 @@ export function ClientDetailPage({ clientId, onBack, onNavigate }: ClientDetailP
                   <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400">
                     {s.type.replace('_', ' ')} · {s.billingCycle}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">{formatDateDDMMMYYYY(s.renewalDate)}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300">{formatDateDDMMYYYY(s.renewalDate)}</td>
                   <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums">{formatINR(s.sellingPrice)}</td>
                   <td className="px-4 py-2.5 text-right"><UrgencyTag targetDate={s.renewalDate} /></td>
                   <td className="px-4 py-2.5 text-right">
@@ -379,7 +379,7 @@ export function ClientDetailPage({ clientId, onBack, onNavigate }: ClientDetailP
                 <div key={log.id} className="text-xs border-b border-slate-100 dark:border-slate-800 pb-2">
                   <p className="font-medium text-slate-800 dark:text-slate-200">{log.summary}</p>
                   <p className="text-slate-400 font-mono mt-0.5">
-                    {formatDateDDMMMYYYY(log.createdAt)} · {log.actorEmail || 'system'}
+                    {formatDateDDMMYYYY(log.createdAt)} · {log.actorEmail || 'system'}
                   </p>
                 </div>
               ))}
@@ -415,7 +415,7 @@ export function ClientDetailPage({ clientId, onBack, onNavigate }: ClientDetailP
                     {m.channel} · {m.direction === 'INBOUND' ? 'INBOUND REPLY' : 'OUTBOUND'} · {m.status}
                   </span>
                   <span className="font-mono text-slate-400 tabular-nums">
-                    {formatDateDDMMMYYYY(m.sentAt || m.createdAt)}
+                    {formatDateDDMMYYYY(m.sentAt || m.createdAt)}
                   </span>
                 </div>
                 {m.renderedSubject && (

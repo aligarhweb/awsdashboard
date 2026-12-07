@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 import { db } from '../db';
 import { requireAuth, getClientIp } from '../middleware/auth';
 import { recordAudit } from '../lib/audit';
-import { computeAutoExpiryStatus, getDaysLeftIST } from '../../shared/dates';
+import { computeAutoExpiryStatus, formatDateDDMMYYYY, getDaysLeftIST, parseFlexibleDateInput } from '../../shared/dates';
 
 const router = Router();
 router.use(requireAuth);
@@ -111,7 +111,7 @@ router.get('/export', async (_req, res, next) => {
       client: s.client?.name || '',
       provider: s.providerAccount?.name || '',
       linkedDomains: (s.domainLinks || []).map((l: any) => l.domain?.name).filter(Boolean).join('; '),
-      renewalDate: s.renewalDate instanceof Date ? s.renewalDate.toISOString().slice(0, 10) : String(s.renewalDate).slice(0, 10),
+      renewalDate: formatDateDDMMYYYY(s.renewalDate),
       billingCycle: s.billingCycle,
       costPrice: Number(s.costPrice),
       sellingPrice: Number(s.sellingPrice),
@@ -366,13 +366,15 @@ router.post('/import', async (req, res, next) => {
       );
       const matchedProvider = providers.find((p: any) => p.name.toLowerCase().includes(providerHint));
 
+      const parsedRenewal = parseFlexibleDateInput(renewalRaw);
+
       let error: string | undefined;
       if (!planName) {
         error = 'Missing plan_name';
       } else if (!matchedClient) {
         error = `Client "${r.client || r.client_name || ''}" not found`;
-      } else if (!renewalRaw || Number.isNaN(new Date(renewalRaw).getTime())) {
-        error = 'Invalid renewal_date (use YYYY-MM-DD)';
+      } else if (!parsedRenewal) {
+        error = 'Invalid renewal_date (use DD/MM/YYYY or YYYY-MM-DD)';
       }
 
       if (error) {
@@ -396,12 +398,12 @@ router.post('/import', async (req, res, next) => {
             type: validTypes.has(rawType) ? rawType : 'HOSTING',
             clientId: matchedClient!.id,
             providerAccountId: matchedProvider?.id || null,
-            renewalDate: new Date(renewalRaw),
+            renewalDate: parsedRenewal!,
             billingCycle: validCycles.has(rawCycle) ? rawCycle : 'YEARLY',
             costPrice: Number(r.cost_price || r.costprice || 0) || 0,
             sellingPrice: Number(r.selling_price || r.sellingprice || 0) || 0,
             autoRenew: (r.auto_renew || r.autorenew || 'false').toLowerCase() === 'true',
-            status: computeAutoExpiryStatus(new Date(renewalRaw), 'ACTIVE'),
+            status: computeAutoExpiryStatus(parsedRenewal!, 'ACTIVE'),
             notes: r.notes || null,
           },
         });

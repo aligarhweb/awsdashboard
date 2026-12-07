@@ -10,6 +10,7 @@ import {
 } from '../../shared/billing';
 import { generateRandomToken } from './crypto';
 import { EstimateStatus } from '../../shared/types';
+import { parseFlexibleDateInput } from '../../shared/dates';
 
 export interface ParsedEstimateLine {
   itemName: string | null;
@@ -82,10 +83,8 @@ function parseNumber(val?: string | null, fallback = 0): number {
 }
 
 function normalizeDateIso(raw?: string | null): string | null {
-  const s = (raw || '').trim();
-  if (!s) return null;
-  const d = new Date(s.length === 10 ? `${s}T00:00:00.000Z` : s);
-  if (Number.isNaN(d.getTime())) return null;
+  const d = parseFlexibleDateInput(raw);
+  if (!d) return null;
   return d.toISOString().slice(0, 10);
 }
 

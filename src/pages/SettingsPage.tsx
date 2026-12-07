@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { apiRequest, downloadWithAuth } from '../lib/api';
 import { AuthUserDTO, ProviderAccountDTO, ProviderKey, ProviderType, SettingsDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { useToast } from '../components/Toast';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
@@ -1077,7 +1077,7 @@ export function SettingsPage({ initialTab, user, onUserUpdated }: SettingsPagePr
                           </span>
                         </td>
                         <td className="px-3 py-2 font-mono text-slate-500 whitespace-nowrap">
-                          {j.lastRunAt ? formatDateDDMMMYYYY(j.lastRunAt) : 'Never'}
+                          {j.lastRunAt ? formatDateDDMMYYYY(j.lastRunAt) : 'Never'}
                         </td>
                         <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{j.lastSummary || '—'}</td>
                       </tr>
@@ -1188,7 +1188,7 @@ export function SettingsPage({ initialTab, user, onUserUpdated }: SettingsPagePr
                 {auditLogs.map((l) => (
                   <tr key={l.id}>
                     <td className="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap">
-                      {formatDateDDMMMYYYY(l.createdAt)}
+                      {formatDateDDMMYYYY(l.createdAt)}
                     </td>
                     <td className="px-4 py-2.5 font-mono font-medium text-slate-700 dark:text-slate-300">
                       {l.action}

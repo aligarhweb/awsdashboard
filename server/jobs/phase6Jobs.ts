@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { getIndianFinancialYear } from '../../shared/billing';
 import { formatINR } from '../../shared/currency';
-import { formatDateDDMMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
 import { addBillingCycleDate, serializeInvoice } from '../lib/billingHelpers';
 import { buildSanitizedBackupPayload, compressBackupPayload } from '../lib/backup';
 import { generateRandomToken } from '../lib/crypto';
@@ -104,8 +104,8 @@ export async function verifySingleDomainRdap(
       const subject = `[RDAP Mismatch] ${domain.name} registry expiry differs`;
       const body =
         `RDAP verification detected an expiry mismatch for ${domain.name}.\n\n` +
-        `Tracked Expiry: ${formatDateDDMMMYYYY(domain.expiryDate, tz)}\n` +
-        `Registry RDAP Expiry: ${formatDateDDMMMYYYY(rdap.expiryDate, tz)}\n\n` +
+        `Tracked Expiry: ${formatDateDDMMYYYY(domain.expiryDate, tz)}\n` +
+        `Registry RDAP Expiry: ${formatDateDDMMYYYY(rdap.expiryDate, tz)}\n\n` +
         `Please review this domain in AWS Control Center.`;
 
       const sendRes = await sendEmailMessage({
@@ -297,7 +297,7 @@ export async function runRecurringInvoicesJob(
           client_name: child.client.contactPerson || child.client.name,
           business_name: settings.businessName || 'Aligarh Web Solutions',
           invoice_no: child.invoiceNumber,
-          expiry_date: formatDateDDMMMYYYY(child.dueDate, tz),
+          expiry_date: formatDateDDMMYYYY(child.dueDate, tz),
           amount: formatINR(Number(child.total), { decimals: 2 }),
           pay_link: `${baseUrl}/public/invoice/${child.publicToken}`,
         };

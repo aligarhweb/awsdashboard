@@ -10,16 +10,18 @@ import {
   ServiceStatus,
   ServiceType,
 } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { UrgencyTag } from '../components/UrgencyTag';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CsvImportModal } from '../components/CsvImportModal';
 import { QuickAddProviderBox } from '../components/QuickAddProviderBox';
 import { useToast } from '../components/Toast';
+import { getServiceCycleFromDomain } from '../../shared/serviceCycle';
 
 interface ServicesPageProps {
   initialWindow?: string;
+  initialDomainId?: string;
   onOpenClient: (clientId: string) => void;
   onOpenInvoice?: (invoiceId: string) => void;
   openCreateTrigger?: number;
@@ -50,7 +52,13 @@ const emptyServiceForm = {
   notes: '',
 };
 
-export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoice, openCreateTrigger }: ServicesPageProps) {
+export function ServicesPage({
+  initialWindow = 'ALL',
+  initialDomainId,
+  onOpenClient,
+  onOpenInvoice,
+  openCreateTrigger,
+}: ServicesPageProps) {
   const { showToast } = useToast();
   const [services, setServices] = useState<ServiceDTO[]>([]);
   const [clients, setClients] = useState<ClientDTO[]>([]);
@@ -72,6 +80,9 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [quickAddProviderOpen, setQuickAddProviderOpen] = useState(false);
+  const [datesManualOverride, setDatesManualOverride] = useState(false);
+  const [syncedDomainName, setSyncedDomainName] = useState<string | null>(null);
+  const handledInitialDomainRef = React.useRef<string | null>(null);
 
   const [deleteTarget, setDeleteTarget] = useState<ServiceDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -131,6 +142,33 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
     }
   }, [openCreateTrigger]);
 
+  useEffect(() => {
+    if (!initialDomainId) {
+      handledInitialDomainRef.current = null;
+      return;
+    }
+    if (handledInitialDomainRef.current === initialDomainId) return;
+    const domain = domains.find((d) => d.id === initialDomainId);
+    if (!domain) return;
+    handledInitialDomainRef.current = initialDomainId;
+    const cycle = getServiceCycleFromDomain(domain);
+    setEditing(null);
+    setForm({
+      ...emptyServiceForm,
+      clientId: domain.clientId,
+      providerAccountId: domain.providerAccountId || providers[0]?.id || '',
+      domainIds: [domain.id],
+      startDate: cycle.startDate,
+      renewalDate: cycle.renewalDate,
+      billingCycle: cycle.billingCycle,
+    });
+    setDatesManualOverride(false);
+    setSyncedDomainName(domain.name);
+    setQuickAddProviderOpen(false);
+    setFormError(null);
+    setModalOpen(true);
+  }, [initialDomainId, domains, providers]);
+
   function openAdd() {
     setEditing(null);
     setForm({
@@ -138,9 +176,12 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
       clientId: clients[0]?.id || '',
       providerAccountId: providers[0]?.id || '',
     });
+    setDatesManualOverride(false);
+    setSyncedDomainName(null);
     setQuickAddProviderOpen(false);
     setFormError(null);
     setModalOpen(true);
+    loadMeta();
   }
 
   function openEdit(s: ServiceDTO) {
@@ -160,9 +201,67 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
       domainIds: (s.linkedDomains || []).map((d) => d.id),
       notes: s.notes || '',
     });
+    setDatesManualOverride(true);
+    setSyncedDomainName(null);
     setQuickAddProviderOpen(false);
     setFormError(null);
     setModalOpen(true);
+  }
+
+  function handleToggleDomain(domain: DomainDTO, checked: boolean) {
+    const nextDomainIds = checked
+      ? Array.from(new Set([...form.domainIds, domain.id]))
+      : form.domainIds.filter((id) => id !== domain.id);
+
+    let nextStartDate = form.startDate;
+    let nextRenewalDate = form.renewalDate;
+    let nextBillingCycle = form.billingCycle;
+
+    if (!editing && !datesManualOverride) {
+      if (checked && (form.domainIds.length === 0 || !form.renewalDate)) {
+        const cycle = getServiceCycleFromDomain(domain);
+        nextStartDate = cycle.startDate;
+        nextRenewalDate = cycle.renewalDate;
+        nextBillingCycle = cycle.billingCycle;
+        setSyncedDomainName(domain.name);
+      } else if (!checked) {
+        const remainingPrimary = nextDomainIds
+          .map((id) => domains.find((d) => d.id === id))
+          .find(Boolean);
+        if (remainingPrimary) {
+          const cycle = getServiceCycleFromDomain(remainingPrimary);
+          nextStartDate = cycle.startDate;
+          nextRenewalDate = cycle.renewalDate;
+          nextBillingCycle = cycle.billingCycle;
+          setSyncedDomainName(remainingPrimary.name);
+        } else {
+          nextStartDate = '';
+          nextRenewalDate = '';
+          nextBillingCycle = 'YEARLY';
+          setSyncedDomainName(null);
+        }
+      }
+    }
+
+    setForm({
+      ...form,
+      domainIds: nextDomainIds,
+      startDate: nextStartDate,
+      renewalDate: nextRenewalDate,
+      billingCycle: nextBillingCycle,
+    });
+  }
+
+  function handleSyncDatesFromDomain(domain: DomainDTO) {
+    const cycle = getServiceCycleFromDomain(domain);
+    setForm((prev) => ({
+      ...prev,
+      startDate: cycle.startDate,
+      renewalDate: cycle.renewalDate,
+      billingCycle: cycle.billingCycle,
+    }));
+    setDatesManualOverride(false);
+    setSyncedDomainName(domain.name);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -255,6 +354,8 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
   }
 
   const clientDomains = domains.filter((d) => !form.clientId || d.clientId === form.clientId);
+  const primarySelectedDomain =
+    form.domainIds.map((id) => domains.find((d) => d.id === id)).find(Boolean) || null;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -455,7 +556,7 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
                       <div className="text-[11px] text-slate-400">{s.billingCycle}</div>
                     </td>
                     <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {formatDateDDMMMYYYY(s.renewalDate)}
+                      {formatDateDDMMYYYY(s.renewalDate)}
                     </td>
                     <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">
                       <div className="text-slate-900 dark:text-slate-100 font-medium">{formatINR(s.sellingPrice)}</div>
@@ -588,7 +689,18 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
                   <select
                     required
                     value={form.clientId}
-                    onChange={(e) => setForm({ ...form, clientId: e.target.value, domainIds: [] })}
+                    onChange={(e) => {
+                      const nextClientId = e.target.value;
+                      setSyncedDomainName(null);
+                      setForm({
+                        ...form,
+                        clientId: nextClientId,
+                        domainIds: [],
+                        ...(!editing && !datesManualOverride
+                          ? { startDate: '', renewalDate: '', billingCycle: 'YEARLY' as BillingCycle }
+                          : {}),
+                      });
+                    }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
                   >
                     <option value="">Select client...</option>
@@ -650,6 +762,72 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
                     />
                   </div>
                 )}
+
+                {clientDomains.length > 0 && (
+                  <div className="sm:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        Linked Client Domains
+                      </label>
+                      {primarySelectedDomain && (datesManualOverride || Boolean(editing)) ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSyncDatesFromDomain(primarySelectedDomain)}
+                          className="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline whitespace-nowrap"
+                        >
+                          Sync dates from {primarySelectedDomain.name}
+                        </button>
+                      ) : syncedDomainName ? (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Renewal cycle synced from {syncedDomainName}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Select a domain to pull its renewal cycle dates
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {clientDomains.map((d) => {
+                        const checked = form.domainIds.includes(d.id);
+                        return (
+                          <label
+                            key={d.id}
+                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono cursor-pointer ${
+                              checked
+                                ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'
+                                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => handleToggleDomain(d, e.target.checked)}
+                              className="sr-only"
+                            />
+                            {d.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => {
+                      setDatesManualOverride(true);
+                      setSyncedDomainName(null);
+                      setForm({ ...form, startDate: e.target.value });
+                    }}
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                  />
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Renewal Date *
@@ -658,90 +836,62 @@ export function ServicesPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoic
                     type="date"
                     required
                     value={form.renewalDate}
-                    onChange={(e) => setForm({ ...form, renewalDate: e.target.value })}
+                    onChange={(e) => {
+                      setDatesManualOverride(true);
+                      setSyncedDomainName(null);
+                      setForm({ ...form, renewalDate: e.target.value });
+                    }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Billing Cycle
-                  </label>
-                  <select
-                    value={form.billingCycle}
-                    onChange={(e) => setForm({ ...form, billingCycle: e.target.value as BillingCycle })}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
-                  >
-                    <option value="MONTHLY">Monthly</option>
-                    <option value="QUARTERLY">Quarterly</option>
-                    <option value="YEARLY">Yearly</option>
-                    <option value="MULTI_YEAR">Multi-Year</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Cost Price (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.costPrice}
-                    onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Selling Price (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.sellingPrice}
-                    onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
-                  />
-                </div>
-              </div>
-
-              {clientDomains.length > 0 && (
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                    Linked Client Domains
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {clientDomains.map((d) => {
-                      const checked = form.domainIds.includes(d.id);
-                      return (
-                        <label
-                          key={d.id}
-                          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono cursor-pointer ${
-                            checked
-                              ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300'
-                              : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={(e) =>
-                              setForm((prev) => ({
-                                ...prev,
-                                domainIds: e.target.checked
-                                  ? [...prev.domainIds, d.id]
-                                  : prev.domainIds.filter((id) => id !== d.id),
-                              }))
-                            }
-                            className="sr-only"
-                          />
-                          {d.name}
-                        </label>
-                      );
-                    })}
+                <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      Billing Cycle
+                    </label>
+                    <select
+                      value={form.billingCycle}
+                      onChange={(e) => {
+                        setDatesManualOverride(true);
+                        setSyncedDomainName(null);
+                        setForm({ ...form, billingCycle: e.target.value as BillingCycle });
+                      }}
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    >
+                      <option value="MONTHLY">Monthly</option>
+                      <option value="QUARTERLY">Quarterly</option>
+                      <option value="YEARLY">Yearly</option>
+                      <option value="MULTI_YEAR">Multi-Year</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      Cost Price (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.costPrice}
+                      onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                      Selling Price (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.sellingPrice}
+                      onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })}
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm"
+                    />
                   </div>
                 </div>
-              )}
+              </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">

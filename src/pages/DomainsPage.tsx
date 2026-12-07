@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Upload, Download, Edit2, Trash2, X, ArrowUpDown, Receipt, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Plus, Search, Upload, Download, Edit2, Trash2, X, ArrowUpDown, Receipt, ShieldCheck, RefreshCw, Server } from 'lucide-react';
 import { apiRequest, downloadWithAuth } from '../lib/api';
 import { ClientDTO, DomainDTO, DomainStatus, ProviderAccountDTO, WhoPays } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { UrgencyTag } from '../components/UrgencyTag';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -14,6 +14,7 @@ interface DomainsPageProps {
   initialWindow?: string;
   onOpenClient: (clientId: string) => void;
   onOpenInvoice?: (invoiceId: string) => void;
+  onAddServiceForDomain?: (domainId: string) => void;
   openCreateTrigger?: number;
 }
 
@@ -35,7 +36,13 @@ const emptyDomainForm = {
   notes: '',
 };
 
-export function DomainsPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoice, openCreateTrigger }: DomainsPageProps) {
+export function DomainsPage({
+  initialWindow = 'ALL',
+  onOpenClient,
+  onOpenInvoice,
+  onAddServiceForDomain,
+  openCreateTrigger,
+}: DomainsPageProps) {
   const { showToast } = useToast();
   const [domains, setDomains] = useState<DomainDTO[]>([]);
   const [clients, setClients] = useState<ClientDTO[]>([]);
@@ -544,10 +551,10 @@ export function DomainsPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoice
                       {d.dnsProvider && <div className="text-[11px] text-slate-400">{d.dnsProvider}</div>}
                     </td>
                     <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      <div>{formatDateDDMMMYYYY(d.expiryDate)}</div>
+                      <div>{formatDateDDMMYYYY(d.expiryDate)}</div>
                       {d.rdapMismatch && d.rdapExpiryDate ? (
                         <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                          RDAP: {formatDateDDMMMYYYY(d.rdapExpiryDate)} (Mismatch)
+                          RDAP: {formatDateDDMMYYYY(d.rdapExpiryDate)} (Mismatch)
                         </div>
                       ) : d.rdapExpiryDate ? (
                         <div className="text-[11px] text-emerald-600 dark:text-emerald-400">
@@ -595,6 +602,16 @@ export function DomainsPage({ initialWindow = 'ALL', onOpenClient, onOpenInvoice
                         >
                           <ShieldCheck className={`h-4 w-4 ${verifyingId === d.id ? 'animate-spin' : ''}`} />
                         </button>
+                        {onAddServiceForDomain && (
+                          <button
+                            type="button"
+                            onClick={() => onAddServiceForDomain(d.id)}
+                            className="rounded p-1.5 text-slate-500 hover:bg-sky-50 dark:hover:bg-sky-950/40 hover:text-sky-600 dark:hover:text-sky-400"
+                            title="Add linked service with same renewal cycle"
+                          >
+                            <Server className="h-4 w-4" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleBillRenewal(d)}

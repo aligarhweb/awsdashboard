@@ -25,7 +25,7 @@ import {
   ReminderItemType,
   ReminderRuleDTO,
 } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { useToast } from '../components/Toast';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
@@ -718,7 +718,7 @@ export function MessagesPage({ onOpenClient }: MessagesPageProps) {
                   {logs.map((l) => (
                     <tr key={l.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                       <td className="px-4 py-2.5 font-mono whitespace-nowrap text-slate-600 dark:text-slate-400">
-                        {formatDateDDMMMYYYY(l.sentAt || l.scheduledAt || l.createdAt)}
+                        {formatDateDDMMYYYY(l.sentAt || l.scheduledAt || l.createdAt)}
                       </td>
                       <td className="px-4 py-2.5">
                         {l.clientId && l.clientName ? (

@@ -9,7 +9,7 @@ import {
   PaymentDTO,
   PaymentMethod,
 } from '../../shared/types';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
@@ -410,7 +410,7 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                         {p.receiptNumber}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                        {formatDateDDMMMYYYY(p.paidAt)}
+                        {formatDateDDMMYYYY(p.paidAt)}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <button
@@ -496,7 +496,7 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                         {cn.creditNoteNumber}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400">
-                        {formatDateDDMMMYYYY(cn.issuedAt)}
+                        {formatDateDDMMYYYY(cn.issuedAt)}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <button
@@ -548,7 +548,7 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                 {expenses.map((ex) => (
                   <tr key={ex.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                      {formatDateDDMMMYYYY(ex.date)}
+                      {formatDateDDMMYYYY(ex.date)}
                     </td>
                     <td className="px-4 py-3 text-xs font-medium text-slate-900 dark:text-slate-100">{ex.category}</td>
                     <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">{ex.vendor}</td>
@@ -745,9 +745,9 @@ export function PaymentsPage({ onOpenClient, onOpenInvoice }: PaymentsPageProps)
                 <div key={`${c.kind}-${c.id}`} className="flex items-center justify-between gap-2">
                   <span className="font-medium text-slate-800 dark:text-slate-200 truncate">{c.name}</span>
                   <span className="font-mono text-slate-500 shrink-0">
-                    {formatDateDDMMMYYYY(c.currentDate)} →{' '}
+                    {formatDateDDMMYYYY(c.currentDate)} →{' '}
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      {formatDateDDMMMYYYY(c.nextDate)}
+                      {formatDateDDMMYYYY(c.nextDate)}
                     </span>
                   </span>
                 </div>

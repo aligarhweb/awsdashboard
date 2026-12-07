@@ -6,11 +6,6 @@ export interface UrgencyInfo {
   label: string;
 }
 
-const MONTHS_SHORT = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
 /**
  * Returns YYYY-MM-DD in Asia/Kolkata timezone (or configured timezone).
  */
@@ -46,17 +41,90 @@ export function getIstDateParts(dateInput: Date | string, timeZone = 'Asia/Kolka
 }
 
 /**
- * Formats a date in DD-MMM-YYYY (e.g. 24-Nov-2026) in Asia/Kolkata.
+ * Formats a date in DD/MM/YYYY (e.g. 24/11/2026) in Asia/Kolkata.
  */
-export function formatDateDDMMMYYYY(dateInput: Date | string | null | undefined, timeZone = 'Asia/Kolkata'): string {
+export function formatDateDDMMYYYY(
+  dateInput: Date | string | null | undefined,
+  timeZone = 'Asia/Kolkata'
+): string {
   if (!dateInput) return '—';
   const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
   if (Number.isNaN(date.getTime())) return '—';
   const { year, month, day } = getIstDateParts(date, timeZone);
   const dd = String(day).padStart(2, '0');
-  const mmm = MONTHS_SHORT[month - 1] || 'Jan';
-  return `${dd}-${mmm}-${year}`;
+  const mm = String(month).padStart(2, '0');
+  return `${dd}/${mm}/${year}`;
 }
+
+/**
+ * Formats a date and time in DD/MM/YYYY, hh:mm am/pm (e.g. 24/11/2026, 02:30 pm) in Asia/Kolkata.
+ */
+export function formatDateTimeDDMMYYYY(
+  dateInput: Date | string | null | undefined,
+  timeZone = 'Asia/Kolkata'
+): string {
+  if (!dateInput) return '—';
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(date.getTime())) return '—';
+  const { year, month, day, hour, minute } = getIstDateParts(date, timeZone);
+  const dd = String(day).padStart(2, '0');
+  const mm = String(month).padStart(2, '0');
+  const period = hour >= 12 ? 'pm' : 'am';
+  const hh12 = String(hour % 12 || 12).padStart(2, '0');
+  const min = String(minute).padStart(2, '0');
+  return `${dd}/${mm}/${year}, ${hh12}:${min} ${period}`;
+}
+
+/**
+ * Parses DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, or ISO timestamp into a UTC Date.
+ */
+export function parseFlexibleDateInput(raw?: string | null): Date | null {
+  const s = (raw || '').trim();
+  if (!s) return null;
+
+  const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(s);
+  if (dmyMatch) {
+    const day = Number(dmyMatch[1]);
+    const month = Number(dmyMatch[2]);
+    const year = Number(dmyMatch[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (
+      Number.isNaN(d.getTime()) ||
+      d.getUTCFullYear() !== year ||
+      d.getUTCMonth() !== month - 1 ||
+      d.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    return d;
+  }
+
+  const ymdMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (ymdMatch) {
+    const year = Number(ymdMatch[1]);
+    const month = Number(ymdMatch[2]);
+    const day = Number(ymdMatch[3]);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (
+      Number.isNaN(d.getTime()) ||
+      d.getUTCFullYear() !== year ||
+      d.getUTCMonth() !== month - 1 ||
+      d.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    return d;
+  }
+
+  const parsed = new Date(s);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/**
+ * Legacy alias preserved for compatibility — outputs DD/MM/YYYY.
+ */
+export const formatDateDDMMMYYYY = formatDateDDMMYYYY;
 
 /**
  * Computes integer calendar days difference (target IST date minus reference IST date).

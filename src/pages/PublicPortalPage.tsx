@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, CheckCircle2, XCircle, Printer, ExternalLink } from 'lucide-react';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { amountInWordsINR } from '../../shared/billing';
 
@@ -147,10 +147,10 @@ export function PublicPortalPage({ kind, token }: PublicPortalPageProps) {
               </p>
               <p className="font-mono text-sm font-bold text-slate-900">{docNumber}</p>
               <p className="text-xs text-slate-600 font-mono">
-                Issued: {formatDateDDMMMYYYY(doc.issueDate)} ·{' '}
+                Issued: {formatDateDDMMYYYY(doc.issueDate)} ·{' '}
                 {kind === 'invoice'
-                  ? `Due: ${formatDateDDMMMYYYY(doc.dueDate)}`
-                  : `Valid Until: ${formatDateDDMMMYYYY(doc.validUntil)}`}
+                  ? `Due: ${formatDateDDMMYYYY(doc.dueDate)}`
+                  : `Valid Until: ${formatDateDDMMYYYY(doc.validUntil)}`}
               </p>
               <p className="text-xs font-semibold text-slate-800">Status: {doc.status}</p>
             </div>
@@ -378,7 +378,7 @@ export function PublicPortalPage({ kind, token }: PublicPortalPageProps) {
               )}
               {doc.respondedAt && (
                 <p className="text-xs text-slate-600">
-                  Last response: <strong>{doc.status}</strong> on {formatDateDDMMMYYYY(doc.respondedAt)}
+                  Last response: <strong>{doc.status}</strong> on {formatDateDDMMYYYY(doc.respondedAt)}
                   {doc.clientComment ? ` — "${doc.clientComment}"` : ''}
                 </p>
               )}

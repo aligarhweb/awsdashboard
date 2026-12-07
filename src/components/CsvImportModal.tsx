@@ -22,17 +22,17 @@ Surya Textiles,Surya Textiles India,Ramesh Gupta,accounts@suryatextiles.com,+919
   },
   domains: {
     filename: 'sample-domains.csv',
-    hint: 'Required: domain, client (exact client name/company), expiry_date (YYYY-MM-DD). Optional: provider, cost_price, selling_price, auto_renew, who_pays (CLIENT/ME), dns_provider.',
+    hint: 'Required: domain, client (exact client name/company), expiry_date (DD/MM/YYYY or YYYY-MM-DD). Optional: provider, cost_price, selling_price, auto_renew, who_pays (CLIENT/ME), dns_provider.',
     content: `domain,client,provider,expiry_date,cost_price,selling_price,auto_renew,who_pays,dns_provider
-aligarhagro.in,Aligarh Agro Foods,Hostinger,2027-02-15,749,1200,true,CLIENT,Cloudflare
-suryatextiles.com,Surya Textiles,GoDaddy,2026-12-10,1050,1600,false,CLIENT,GoDaddy DNS`,
+aligarhagro.in,Aligarh Agro Foods,Hostinger,15/02/2027,749,1200,true,CLIENT,Cloudflare
+suryatextiles.com,Surya Textiles,GoDaddy,10/12/2026,1050,1600,false,CLIENT,GoDaddy DNS`,
   },
   services: {
     filename: 'sample-services.csv',
-    hint: 'Required: plan_name, client (exact client name/company), renewal_date (YYYY-MM-DD). Optional: type (HOSTING/EMAIL_HOSTING/SSL/MAINTENANCE_AMC/CDN/OTHER), provider, billing_cycle (MONTHLY/QUARTERLY/YEARLY/MULTI_YEAR), cost_price, selling_price.',
+    hint: 'Required: plan_name, client (exact client name/company), renewal_date (DD/MM/YYYY or YYYY-MM-DD). Optional: type (HOSTING/EMAIL_HOSTING/SSL/MAINTENANCE_AMC/CDN/OTHER), provider, billing_cycle (MONTHLY/QUARTERLY/YEARLY/MULTI_YEAR), cost_price, selling_price.',
     content: `plan_name,type,client,provider,renewal_date,billing_cycle,cost_price,selling_price,auto_renew
-Business Cloud Plan,HOSTING,Aligarh Agro Foods,Hostinger,2027-01-20,YEARLY,2400,6000,true
-Annual AMC Support,MAINTENANCE_AMC,Surya Textiles,Hostinger,2026-12-28,YEARLY,0,5000,false`,
+Business Cloud Plan,HOSTING,Aligarh Agro Foods,Hostinger,20/01/2027,YEARLY,2400,6000,true
+Annual AMC Support,MAINTENANCE_AMC,Surya Textiles,Hostinger,28/12/2026,YEARLY,0,5000,false`,
   },
   estimates: {
     filename: 'sample-estimates.csv',

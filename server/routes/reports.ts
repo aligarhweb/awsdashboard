@@ -3,7 +3,7 @@ import Papa from 'papaparse';
 import { db } from '../db';
 import { requireAuth } from '../middleware/auth';
 import { round2 } from '../../shared/billing';
-import { formatDateDDMMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, getDaysLeftIST, getIstDateParts } from '../../shared/dates';
 import { getCurrentFyIstBounds } from '../lib/billingHelpers';
 import { ReportsSummaryDTO } from '../../shared/types';
 
@@ -319,7 +319,7 @@ router.get('/client-statement/:clientId', async (req, res, next) => {
         date: new Date(inv.issueDate).toISOString(),
         type: 'INVOICE',
         reference: inv.invoiceNumber,
-        details: `Invoice due ${formatDateDDMMMYYYY(inv.dueDate)} (${inv.status})`,
+        details: `Invoice due ${formatDateDDMMYYYY(inv.dueDate)} (${inv.status})`,
         debit: Number(inv.total ?? 0),
         credit: 0,
         runningBalance: 0,
@@ -378,8 +378,8 @@ router.get('/export/sales-csv', async (req, res, next) => {
     const summary = await buildReportsData(from, to);
     const rows = summary.salesRegister.map((r) => ({
       invoice_number: r.invoiceNumber,
-      issue_date: formatDateDDMMMYYYY(r.issueDate),
-      due_date: formatDateDDMMMYYYY(r.dueDate),
+      issue_date: formatDateDDMMYYYY(r.issueDate),
+      due_date: formatDateDDMMYYYY(r.dueDate),
       client_name: r.clientName,
       client_gstin: r.clientGstin || '',
       place_of_supply: r.placeOfSupply || '',
@@ -457,13 +457,13 @@ router.get('/export/zoho-books-csv', async (req, res, next) => {
 
       for (const it of (inv.items || []) as any[]) {
         rows.push({
-          'Invoice Date': new Date(inv.issueDate).toISOString().slice(0, 10),
+          'Invoice Date': formatDateDDMMYYYY(inv.issueDate),
           'Invoice Number': inv.invoiceNumber,
           'Invoice Status': zohoStatus,
           'Customer Name': inv.client?.name || '',
           'GST Identification Number (GSTIN)': inv.client?.gstin || '',
           'Place of Supply': inv.client?.state || settings?.businessState || 'Uttar Pradesh',
-          'Due Date': new Date(inv.dueDate).toISOString().slice(0, 10),
+          'Due Date': formatDateDDMMYYYY(inv.dueDate),
           'Currency Code': 'INR',
           'SubTotal': Number(inv.subtotal ?? 0).toFixed(2),
           'Total': Number(inv.total ?? 0).toFixed(2),

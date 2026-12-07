@@ -158,7 +158,33 @@ function ControlCenterApp() {
     return () => clearTimeout(timer);
   }, [searchQuery, user]);
 
+  function resetCreateTriggers() {
+    setCreateClientTrigger(0);
+    setCreateDomainTrigger(0);
+    setCreateServiceTrigger(0);
+    setCreateWebsiteTrigger(0);
+    setCreateEstimateTrigger(0);
+    setCreateInvoiceTrigger(0);
+  }
+
   function navigate(nextRoute: string) {
+    resetCreateTriggers();
+    setRoute(nextRoute);
+    setMobileMenuOpen(false);
+    setSearchResults(null);
+    setQuickAddOpen(false);
+  }
+
+  function triggerQuickAdd(
+    nextRoute: string,
+    incrementTrigger: React.Dispatch<React.SetStateAction<number>>
+  ) {
+    setCreateClientTrigger((n) => (incrementTrigger === setCreateClientTrigger ? n + 1 : 0));
+    setCreateDomainTrigger((n) => (incrementTrigger === setCreateDomainTrigger ? n + 1 : 0));
+    setCreateServiceTrigger((n) => (incrementTrigger === setCreateServiceTrigger ? n + 1 : 0));
+    setCreateWebsiteTrigger((n) => (incrementTrigger === setCreateWebsiteTrigger ? n + 1 : 0));
+    setCreateEstimateTrigger((n) => (incrementTrigger === setCreateEstimateTrigger ? n + 1 : 0));
+    setCreateInvoiceTrigger((n) => (incrementTrigger === setCreateInvoiceTrigger ? n + 1 : 0));
     setRoute(nextRoute);
     setMobileMenuOpen(false);
     setSearchResults(null);
@@ -457,60 +483,42 @@ function ControlCenterApp() {
                 <div className="absolute right-0 mt-1.5 w-44 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg p-1 z-50 text-xs">
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('clients');
-                      setCreateClientTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('clients', setCreateClientTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Client
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('domains');
-                      setCreateDomainTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('domains', setCreateDomainTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Domain
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('services');
-                      setCreateServiceTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('services', setCreateServiceTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Service
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('uptime');
-                      setCreateWebsiteTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('uptime', setCreateWebsiteTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Website
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('invoices');
-                      setCreateInvoiceTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('invoices', setCreateInvoiceTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Invoice
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigate('estimates');
-                      setCreateEstimateTrigger((n) => n + 1);
-                    }}
+                    onClick={() => triggerQuickAdd('estimates', setCreateEstimateTrigger)}
                     className="w-full text-left rounded px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New Estimate
@@ -552,12 +560,14 @@ function ControlCenterApp() {
               initialWindow={routeParams.get('window') || 'ALL'}
               onOpenClient={(id) => navigate(`clients/${id}`)}
               onOpenInvoice={(id) => navigate(`invoices?id=${id}`)}
+              onAddServiceForDomain={(domainId) => navigate(`services?domainId=${encodeURIComponent(domainId)}`)}
               openCreateTrigger={createDomainTrigger}
             />
           )}
           {primarySection === 'services' && (
             <ServicesPage
               initialWindow={routeParams.get('window') || 'ALL'}
+              initialDomainId={routeParams.get('domainId') || undefined}
               onOpenClient={(id) => navigate(`clients/${id}`)}
               onOpenInvoice={(id) => navigate(`invoices?id=${id}`)}
               openCreateTrigger={createServiceTrigger}

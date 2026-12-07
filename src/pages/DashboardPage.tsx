@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Calendar, List, CheckSquare, ArrowRight, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { DashboardSummaryDTO } from '../../shared/types';
-import { formatDateDDMMMYYYY, getIstDateParts } from '../../shared/dates';
+import { formatDateDDMMYYYY, getIstDateParts } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { UrgencyTag } from '../components/UrgencyTag';
 import { useToast } from '../components/Toast';
@@ -359,7 +359,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">
                       {item.clientName ? `${item.clientName} · ` : ''}
-                      {item.subtitle} · Due {formatDateDDMMMYYYY(item.dueDate)}
+                      {item.subtitle} · Due {formatDateDDMMYYYY(item.dueDate)}
                     </p>
                   </div>
 
@@ -455,7 +455,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                       {j.jobName}
                     </span>
                     <span className="font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                      {j.lastRunAt ? formatDateDDMMMYYYY(j.lastRunAt) : 'Pending'}
+                      {j.lastRunAt ? formatDateDDMMYYYY(j.lastRunAt) : 'Pending'}
                     </span>
                   </div>
                 ))}
@@ -526,7 +526,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   {upcomingCalendar.map((item) => (
                     <tr key={`${item.kind}-${item.id}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                       <td className="px-5 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
-                        {formatDateDDMMMYYYY(item.date)}
+                        {formatDateDDMMYYYY(item.date)}
                       </td>
                       <td className="px-5 py-2.5">
                         <span className="font-medium text-slate-900 dark:text-slate-100">{item.name}</span>

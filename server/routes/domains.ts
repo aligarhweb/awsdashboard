@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 import { db } from '../db';
 import { requireAuth, getClientIp } from '../middleware/auth';
 import { recordAudit } from '../lib/audit';
-import { computeAutoExpiryStatus, getDaysLeftIST } from '../../shared/dates';
+import { computeAutoExpiryStatus, formatDateDDMMYYYY, getDaysLeftIST, parseFlexibleDateInput } from '../../shared/dates';
 import { runRdapVerificationJob, verifySingleDomainRdap } from '../jobs/phase6Jobs';
 
 const router = Router();
@@ -115,8 +115,8 @@ router.get('/export', async (_req, res, next) => {
       domain: d.name,
       client: d.client?.name || '',
       provider: d.providerAccount?.name || '',
-      expiryDate: d.expiryDate instanceof Date ? d.expiryDate.toISOString().slice(0, 10) : String(d.expiryDate).slice(0, 10),
-      registeredOn: d.registeredOn ? new Date(d.registeredOn).toISOString().slice(0, 10) : '',
+      expiryDate: formatDateDDMMYYYY(d.expiryDate),
+      registeredOn: d.registeredOn ? formatDateDDMMYYYY(d.registeredOn) : '',
       autoRenew: d.autoRenew ? 'true' : 'false',
       whoPays: d.whoPays,
       costPrice: Number(d.costPrice),
@@ -422,6 +422,9 @@ router.post('/import', async (req, res, next) => {
       );
       const matchedProvider = providers.find((p: any) => p.name.toLowerCase().includes(providerHint));
 
+      const parsedExpiry = parseFlexibleDateInput(expiryRaw);
+      const parsedRegisteredOn = r.registered_on ? parseFlexibleDateInput(r.registered_on) : null;
+
       let error: string | undefined;
       if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domainName)) {
         error = 'Invalid domain name';
@@ -429,8 +432,8 @@ router.post('/import', async (req, res, next) => {
         error = 'Domain already exists';
       } else if (!matchedClient) {
         error = `Client "${r.client || r.client_name || ''}" not found`;
-      } else if (!expiryRaw || Number.isNaN(new Date(expiryRaw).getTime())) {
-        error = 'Invalid expiry_date (use YYYY-MM-DD)';
+      } else if (!parsedExpiry) {
+        error = 'Invalid expiry_date (use DD/MM/YYYY or YYYY-MM-DD)';
       }
 
       if (error) {
@@ -453,15 +456,15 @@ router.post('/import', async (req, res, next) => {
             name: domainName,
             clientId: matchedClient!.id,
             providerAccountId: matchedProvider?.id || null,
-            expiryDate: new Date(expiryRaw),
-            registeredOn: r.registered_on ? new Date(r.registered_on) : null,
+            expiryDate: parsedExpiry!,
+            registeredOn: parsedRegisteredOn,
             autoRenew: (r.auto_renew || r.autorenew || 'false').toLowerCase() === 'true',
             costPrice: Number(r.cost_price || r.costprice || 0) || 0,
             sellingPrice: Number(r.selling_price || r.sellingprice || 0) || 0,
             renewalYears: Math.max(1, Number(r.renewal_years || 1) || 1),
             dnsProvider: r.dns_provider || null,
             whoPays: (r.who_pays || 'CLIENT').toUpperCase() === 'ME' ? 'ME' : 'CLIENT',
-            status: computeAutoExpiryStatus(new Date(expiryRaw), 'ACTIVE'),
+            status: computeAutoExpiryStatus(parsedExpiry!, 'ACTIVE'),
             notes: r.notes || null,
           },
         });

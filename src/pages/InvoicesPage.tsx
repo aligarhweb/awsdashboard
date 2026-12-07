@@ -30,7 +30,7 @@ import {
   SettingsDTO,
 } from '../../shared/types';
 import { BillingLineInput, formatPlaceOfSupply, resolveDefaultGstMode } from '../../shared/billing';
-import { formatDateDDMMMYYYY } from '../../shared/dates';
+import { formatDateDDMMYYYY } from '../../shared/dates';
 import { formatINR } from '../../shared/currency';
 import { DocumentLineItemsEditor } from '../components/DocumentLineItemsEditor';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -619,7 +619,7 @@ export function InvoicesPage({ initialInvoiceId, onOpenClient, openCreateTrigger
                         </button>
                         {inv.recurring && (
                           <div className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
-                            Recurring ({inv.recurringCycle}){inv.nextRecurringAt ? ` · Next ${formatDateDDMMMYYYY(inv.nextRecurringAt)}` : ''}
+                            Recurring ({inv.recurringCycle}){inv.nextRecurringAt ? ` · Next ${formatDateDDMMYYYY(inv.nextRecurringAt)}` : ''}
                           </div>
                         )}
                         {inv.viewedAt && (
@@ -636,8 +636,8 @@ export function InvoicesPage({ initialInvoiceId, onOpenClient, openCreateTrigger
                         </button>
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                        <div>{formatDateDDMMMYYYY(inv.issueDate)}</div>
-                        <div className="text-[11px] text-slate-400">Due {formatDateDDMMMYYYY(inv.dueDate)}</div>
+                        <div>{formatDateDDMMYYYY(inv.issueDate)}</div>
+                        <div className="text-[11px] text-slate-400">Due {formatDateDDMMYYYY(inv.dueDate)}</div>
                       </td>
                       <td className="px-4 py-3 text-xs font-semibold whitespace-nowrap">
                         <span className={STATUS_STYLE[inv.status]}>{inv.status.replace('_', ' ')}</span>
@@ -1199,7 +1199,7 @@ export function InvoicesPage({ initialInvoiceId, onOpenClient, openCreateTrigger
                 <div key={`${c.kind}-${c.id}`} className="flex items-center justify-between gap-2">
                   <span className="font-medium text-slate-900 dark:text-slate-100">{c.name}</span>
                   <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                    {formatDateDDMMMYYYY(c.currentDate)} → {formatDateDDMMMYYYY(c.nextDate)}
+                    {formatDateDDMMYYYY(c.currentDate)} → {formatDateDDMMYYYY(c.nextDate)}
                   </span>
                 </div>
               ))}
